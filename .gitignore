@@ -1,25 +1,11 @@
 # OS
 .DS_Store
 Thumbs.db
-desktop.ini
 
-# Editors
+# Editor
 .vscode/
 .idea/
 *.swp
-*~
 
-# Python (packaging tooling)
-__pycache__/
-*.pyc
-*.pyo
-.venv/
-venv/
-
-# Build artifacts
-dist/
-*.skill
-
-# Logs and temp
-*.log
-.tmp/
+# Backups
+*.bak
