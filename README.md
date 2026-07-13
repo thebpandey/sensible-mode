@@ -1,11 +1,23 @@
-# Sensible Mode
+<div align="center">
 
-A user-invoked [Claude Code](https://docs.claude.com/en/docs/claude-code) operating profile that knocks some sense into Claude: a blunt, concise consultant persona, plus a Deep Execution Procedure for hard tasks.
+```
++------------------------------------------------------+
+|  SENSIBLE MODE                                v2.0.0 |
+|  Blunt answers. Ranked options. No small talk.       |
++------------------------------------------------------+
+```
 
-Two layers in one skill:
+[![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
+[![Type](https://img.shields.io/badge/Claude-Skill-informational?style=for-the-badge)](https://docs.claude.com/en/docs/claude-code)
+[![Invocation](https://img.shields.io/badge/User-Invoked%20Only-critical?style=for-the-badge)](#what-it-does)
 
-- **Persona layer** (session-wide): proportional effort, ranked options with a named winner, autonomous execution of clear decisions, counterargument first, no capitulation, strict engineering standards, a token budget, ADHD-friendly output.
-- **Procedure layer** (per hard task): staged decomposition with independently checkable stages, risk-weighted verification effort, re-derivation instead of "sounds right," a structured attack on the conclusion (inversion, pre-mortem, assumption flip), answer-first delivery, and a five-question pre-send self-test.
+![Dependencies](https://img.shields.io/badge/Zero-Dependencies-lightgrey?style=for-the-badge)
+![Files](https://img.shields.io/badge/Single-File-lightgrey?style=for-the-badge)
+![Kind](https://img.shields.io/badge/Behavioral-Profile-lightgrey?style=for-the-badge)
+
+</div>
+
+Sensible Mode is a user-invoked [Claude Code](https://docs.claude.com/en/docs/claude-code) operating profile. You turn it on by name, it calibrates to you with a short intake wizard, and then every response in that session follows one fixed rule set: counterargument before agreement, options ranked with a named winner, clear decisions executed instead of escalated as questions, no flattery or filler, a token budget, and strict engineering standards. On hard tasks it adds a Deep Execution Procedure: a staged plan where each stage has a check that can fail, verification effort weighted by what being wrong would cost, load-bearing claims re-derived rather than recalled, and a structured attack on the conclusion before you ever see it. It never turns itself on, and it turns off the moment you say so.
 
 ## Why this exists
 
@@ -17,13 +29,83 @@ The **procedure layer** kills the fluent error: hard tasks get a written stage m
 
 The skill shapes procedure, not capability. It cannot make the model smarter; it stops a capable model from skipping the steps that separate a right answer from a fluent one.
 
-## Invocation contract
+## What it does
 
-**User-invoked only.** The skill activates when you explicitly name it: `/sensible-mode`, "use sensible-mode," "turn on sensible mode," "activate sensible mode." It never auto-triggers, never infers activation from a request for blunt or concise answers, and never carries over from a previous session.
+```mermaid
+flowchart TD
+    Start[You name the skill] --> A["/sensible-mode"]
+    Start --> B[use sensible-mode]
+    Start --> C[turn on sensible mode]
+    A --> W[Intake Wizard]
+    B --> W
+    C --> W
+    W --> R[Rules Active]
+    A -. skip setup .-> R
+    R --> D[Deactivate]
+    D --> Off[Normal Claude]
+```
 
-Once active, the Deep Execution Procedure engages within the session when you ask for it ("do this thoroughly," "be systematic," "deep work mode") or when a task objectively spans multiple files, sources, or sessions. Trivial tasks get direct answers; the skill deliberately does not stage work that a direct attempt handles fine.
+**Activate** with any explicit naming: `/sensible-mode`, "use sensible-mode", "turn on sensible mode", or "activate sensible mode". It never auto-triggers, never infers activation from a request for blunt or concise answers, and never carries over from a previous session.
 
-Deactivate anytime: "stop sensible-mode," "exit sensible mode," or "back to normal."
+**Deactivate** with "stop sensible-mode", "exit sensible mode", or "back to normal".
+
+Once active, the Deep Execution Procedure engages inside the session when you ask for it ("do this thoroughly", "be systematic", "deep work mode") or when a task objectively spans multiple files, sources, or sessions. Trivial tasks still get direct answers; the skill deliberately does not stage work that a direct attempt handles fine.
+
+## What it looks like
+
+```
+You:  Postgres or SQLite for a single-table internal tool?
+
+Claude:  SQLite. Ranked below.
+
+Counterargument first: the case for Postgres is that you will
+outgrow SQLite, and migrating later costs a weekend. That case is
+weak here. A single table on an internal tool is not a growth
+story, and the migration you are pre-paying for may never happen.
+
+1. SQLite. One file, no server, no ops. Handles a single-table
+   internal tool at internal-tool traffic without complaint.
+   Confidence: high.
+2. Postgres. Correct only if you already run one, or you have a
+   concrete second consumer waiting. Otherwise you are buying a
+   daemon, a backup story, and a connection pool for one table.
+
+Validation path: run your real write volume against SQLite in WAL
+mode. If concurrent writers actually block you, revisit.
+
+Next Actions
+- Create the SQLite file and the one table.
+- Enable WAL mode before the first write.
+- Revisit only on a real second consumer, not a hypothetical one.
+```
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Invoke by name] --> B[Intake Wizard]
+    B --> C[Profile Assembled]
+    C --> D[Rules Active]
+    D --> E[Ranked Answers]
+    E --> F[Deactivate]
+```
+
+On activation the skill first checks whether it already knows you. It reads the Defaults block in `SKILL.md`, then the environment (CLAUDE.md, memory, user preferences, project config). If role, competence, and OS are already known, it confirms in one line and skips the wizard entirely.
+
+Otherwise it runs the intake wizard: two screens of tappable multiple-choice, six fields total.
+
+| Field | What it calibrates |
+| --- | --- |
+| role | Who you are (engineer, designer, founder, other) |
+| domain | What you work on (web, infra, data or ML, mixed) |
+| competence | How deep to go, and what to skip |
+| explanation-level | How much unpacking each answer gets |
+| context | What you are currently working on |
+| os | Which shell and commands are valid for you |
+
+Hardware is deliberately not an intake question; the skill asks about it only when a recommendation actually depends on it. Fill all six fields in the Defaults block once and activation is instant thereafter.
+
+> Skipped answers are recorded as `unset`, never guessed.
 
 ## Install
 
@@ -54,10 +136,10 @@ Start a fresh Claude Code session and run `/skills` (or ask "what skills are ava
 ## How to use
 
 1. **Activate:** `/sensible-mode` (or any explicit naming).
-2. **First run:** a two-screen intake wizard calibrates role, domain, competence, explanation level, context, and OS using tappable options. Edit the Defaults block in `SKILL.md` once and the wizard never runs again. Say "skip setup" to proceed with defaults.
+2. **First run:** the intake wizard calibrates role, domain, competence, explanation level, context, and OS. Say "skip setup" or "use defaults" to proceed immediately with everything `unset`.
 3. **Work:** the consultant persona governs every response. Trivial questions get direct answers; consequential ones get ranked options, counterarguments, and confidence labels.
-4. **Hard tasks:** say "deep work mode" (or hand it a genuinely multi-file / multi-source task) and it runs the full procedure: stage map with risk tags, failable checks per stage, a self-attack round, and answer-first delivery, closing with a five-question self-test before anything ships.
-5. **Deactivate:** "stop sensible-mode."
+4. **Hard tasks:** say "deep work mode" (or hand it a genuinely multi-file or multi-source task) and it runs the full procedure: stage map with risk tags, failable checks per stage, a self-attack round, and answer-first delivery, closing with a five-question self-test before anything ships.
+5. **Deactivate:** "stop sensible-mode".
 
 ### What active mode looks like
 
@@ -65,6 +147,27 @@ Start a fresh Claude Code session and run `/skills` (or ask "what skills are ava
 - Consequential claims carry confidence levels; guesses are tagged `[SPECULATION]`; anything with a version, price, date, or legal edge is verified against a current source or labeled, never just stated.
 - If you push back without new evidence, it holds its position instead of folding.
 - On hard runs, minor concerns accumulate silently until three pile up, then all surface at once.
+
+### Customizing it
+
+Everything below is edited in one place, `sensible-mode/SKILL.md`:
+
+- **Defaults block:** fill the six fields to skip the wizard forever.
+- **Wizard questions:** change the options, or delete a question whose field you have already set.
+- **Token budget:** the budget and its checkpoint are stated in the Operating Instructions; raise or lower them there.
+- **Engineering standards:** package manager cadence, verification rules, and output conventions live in the same section.
+
+## File structure
+
+```
+sensible-mode/
+├── sensible-mode/
+│   └── SKILL.md      # the entire skill, no dependencies
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── LICENSE
+└── README.md
+```
 
 ## Changelog
 
@@ -77,3 +180,13 @@ Issues and pull requests welcome. The bar for a change: it has to earn its place
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+---
+
+<div align="center">
+
+**Built by Bhaskar Pandey / Almora Technology**
+
+[GitHub](https://github.com/thebpandey) · [LinkedIn](https://www.linkedin.com/in/pandeybhaskar) · [MIT License](LICENSE)
+
+</div>
