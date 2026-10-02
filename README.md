@@ -125,7 +125,7 @@ git clone https://github.com/thebpandey/sensible-mode.git
 
 ### Option B: manual
 
-Download `SKILL.md` and place it at `~/.claude/skills/sensible-mode/SKILL.md`.
+Copy the inner `sensible-mode/` folder (`SKILL.md` plus `references/`) to `~/.claude/skills/sensible-mode/`.
 
 ### Verify
 
@@ -150,7 +150,7 @@ Start a fresh Claude Code session and run `/skills` (or ask "what skills are ava
 
 ### Customizing it
 
-Everything below is edited in one place, `sensible-mode/SKILL.md`:
+Everything below is edited in `sensible-mode/SKILL.md` (the Deep Execution Procedure lives in `sensible-mode/references/deep-execution.md`):
 
 - **Defaults block:** fill the six fields to skip the wizard forever.
 - **Wizard questions:** change the options, or delete a question whose field you have already set.
@@ -162,7 +162,9 @@ Everything below is edited in one place, `sensible-mode/SKILL.md`:
 ```
 sensible-mode/
 ├── sensible-mode/
-│   └── SKILL.md      # the entire skill, no dependencies
+│   ├── SKILL.md      # persona layer, no dependencies
+│   └── references/
+│       └── deep-execution.md  # procedure layer, loaded on hard tasks
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
 ├── LICENSE

@@ -2,7 +2,7 @@
 
 Thanks for your interest in improving `sensible-claude`.
 
-This is a behavioral skill: a single `SKILL.md` written in plain markdown that
+This is a behavioral skill: a `SKILL.md` plus one reference file, written in plain markdown, that
 changes how Claude responds when a user invokes it. There is no build step and
 no runtime code, so contributions are usually edits to the rules, the wizard,
 or the documentation.

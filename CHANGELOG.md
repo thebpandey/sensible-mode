@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Move the Deep Execution Procedure to `references/deep-execution.md` (with a contents list) so `SKILL.md` stays under 500 lines (553 to 428). Behavior is unchanged; the procedure loads when it engages.
+- Add `metadata.intended_model` to the front matter (informational only).
+
 ## 2.0.0 — 2026-07-07
 
 Merged the execution methodology from fable-mode into sensible-mode as a second layer. sensible-mode remains user-invoked only; the deep procedure engages inside an active session per the Proportionality gate.
