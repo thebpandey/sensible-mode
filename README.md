@@ -192,3 +192,7 @@ MIT. See [LICENSE](LICENSE).
 [GitHub](https://github.com/thebpandey) · [LinkedIn](https://www.linkedin.com/in/pandeybhaskar) · [MIT License](LICENSE)
 
 </div>
+
+---
+
+Built by [Bhaskar Pandey](https://www.bhaskarpandey.com).
