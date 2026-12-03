@@ -195,4 +195,4 @@ MIT. See [LICENSE](LICENSE).
 
 ---
 
-Built by [Bhaskar Pandey](https://www.bhaskarpandey.com).
+Case study: [Sensible Mode on bhaskarpandey.com](https://www.bhaskarpandey.com/work/sensible-mode). Built by [Bhaskar Pandey](https://www.bhaskarpandey.com), AI & Automation Solutions Engineer.
